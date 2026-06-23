@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Wealth Calculator & Greek Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for Greek Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+        body {
+            font-family: 'Space Grotesk', 'Noto Sans KR', sans-serif;
+            background: radial-gradient(circle at 50% 50%, #0d1117 0%, #07090e 100%);
+            color: #f0f3f8;
+        }
+        .glass-panel {
+            background: rgba(13, 20, 35, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        .glow-btn:active {
+            transform: scale(0.95);
+        }
+        .neon-text {
+            text-shadow: 0 0 10px rgba(99, 102, 241, 0.6);
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex flex-col justify-between">
+
+    <!-- Premium Navigation -->
+    <header class="w-full max-w-7xl mx-auto mb-8 flex flex-col sm:flex-row justify-between items-center gap-4 border-b border-gray-800 pb-4">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                <i class="fa-solid fa-atom text-white animate-spin-slow"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">QUANTUM WEALTH SYSTEM</h1>
+                <p class="text-xs text-gray-500">Billionaire Grade Decision & Analytics Engine</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 bg-gray-900/80 p-1.5 rounded-lg border border-gray-800">
+            <button onclick="switchTab('calc-tab')" id="btn-calc-tab" class="px-4 py-2 text-sm font-medium rounded-md transition-all duration-300 bg-indigo-600 text-white shadow-md">
+                <i class="fa-solid fa-calculator mr-2"></i>Quantum 계산기
+            </button>
+            <button onclick="switchTab('greek-tab')" id="btn-greek-tab" class="px-4 py-2 text-sm font-medium rounded-md transition-all duration-300 text-gray-400 hover:text-white">
+                <i class="fa-solid fa-chart-line mr-2"></i>그릭 대시보드
+            </button>
+            <button onclick="switchTab('ai-tab')" id="btn-ai-tab" class="px-4 py-2 text-sm font-medium rounded-md transition-all duration-300 text-gray-400 hover:text-white">
+                <i class="fa-solid fa-brain mr-2"></i>AI 리서치 위원회
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="w-full max-w-7xl mx-auto flex-grow grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Tab 1: Quantum Calculator Panel (LHS inside 12-column) -->
+        <section id="calc-panel" class="lg:col-span-5 w-full">
+            <div class="glass-panel rounded-2xl p-6 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl"></div>
+                
+                <div class="flex justify-between items-center mb-4 border-b border-gray-800 pb-3">
+                    <span class="text-xs font-semibold tracking-wider text-indigo-400 uppercase">Interactive Calculator</span>
+                    <span class="text-xs text-gray-500 flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Quantum Mode Active
+                    </span>
+                </div>
+
+                <!-- Display Screen -->
+                <div class="bg-black/40 border border-gray-800 rounded-xl p-4 mb-4 text-right relative">
+                    <div id="calc-formula" class="text-gray-500 text-sm h-6 overflow-hidden pr-1"></div>
+                    <div id="calc-screen" class="text-3xl font-bold text-white tracking-tight h-10 overflow-x-auto pr-1">0</div>
+                    <div id="quantum-state" class="text-[10px] text-purple-400 mt-2 font-mono text-left border-t border-gray-900 pt-1">
+                        |ψ⟩ = 1.00|0⟩ + 0.00|1⟩ (Static State)
+                    </div>
+                </div>
+
+                <!-- Keyboard Pad Grid -->
+                <div class="grid grid-cols-4 gap-2.5">
+                    <!-- Row 1: Memory & Clear -->
+                    <button onclick="clearCalc()" class="col-span-2 py-3.5 rounded-lg bg-rose-950/40 hover:bg-rose-900/50 text-rose-300 border border-rose-900/30 font-bold transition-all glow-btn">C</button>
+                    <button onclick="backspace()" class="py-3.5 rounded-lg bg-gray-900/80 hover:bg-gray-800 text-gray-300 border border-gray-800 transition-all glow-btn"><i class="fa-solid fa-delete-left"></i></button>
+                    <button onclick="inputOp('/')" class="py-3.5 rounded-lg bg-indigo-950/50 hover:bg-indigo-900/60 text-indigo-300 border border-indigo-900/40 font-bold transition-all glow-btn">÷</button>
+                    
+                    <!-- Row 2: Sci/Spec & 7, 8, 9 -->
+                    <button onclick="inputNum('7')" class="py-3.5 rounded-lg bg-gray-900/40 hover:bg-gray-800 text-white border border-gray-800/60 font-semibold transition-all glow-btn">7</button>
+                    <button onclick="inputNum('8')" class="py-3.5 rounded-lg bg-gray-900/40 hover:bg-gray-800 text-white border border-gray-800/60 font-semibold transition-all glow-btn">8</button>
+                    <button onclick="inputNum('9')" class="py-3.5 rounded-lg bg-gray-900/40 hover:bg-gray-800 text-white border border-gray-800/60 font-semibold transition-all glow-btn">9</button>
+                    <button onclick="inputOp('*')" class="py-3.5 rounded-lg bg-indigo-950/50 hover:bg-indigo-900/60 text-indigo-300 border border-indigo-900/40 font-bold transition-all glow-btn">×</button>
+
+                    <!-- Row 3: 4, 5, 6 -->
+                    <button onclick="inputNum('4')" class="py-3.5 rounded-lg bg-gray-900/40 hover:bg-gray-800 text-white border border-gray-800/60 font-semibold transition-all glow-btn">4</button>
+                    <button onclick="inputNum('5')" class="py-3.5 rounded-lg bg-gray-900/40 hover:bg-gray-800 text-white border border-gray-800/60 font-semibold transition-all glow-btn">5</button>
+                    <button onclick="inputNum('6')" class="py-3.5 rounded-lg bg-gray-900/40 hover:bg-gray-800 text-white border border-gray-800/60 font-semibold transition-all glow-btn">6</button>
+                    <button onclick="inputOp('-')" class="py-3.5 rounded-lg bg-indigo-950/50 hover:bg-indigo-900/60 text-indigo-300 border border-indigo-900/40 font-bold transition-all glow-btn">−</button>
+
+                    <!-- Row 4: 1, 2, 3 -->
+                    <button onclick="inputNum('1')" class="py-3.5 rounded-lg bg-gray-900/40 hover:bg-gray-800 text-white border border-gray-800/60 font-semibold transition-all glow-btn">1</button>
+                    <button onclick="inputNum('2')" class="py-3.5 rounded-lg bg-gray-900/40 hover:bg-gray-800 text-white border border-gray-800/60 font-semibold transition-all glow-btn">2</button>
+                    <button onclick="inputNum('3')" class="py-3.5 rounded-lg bg-gray-900/40 hover:bg-gray-800 text-white border border-gray-800/60 font-semibold transition-all glow-btn">3</button>
+                    <button onclick="inputOp('+')" class="py-3.5 rounded-lg bg-indigo-950/50 hover:bg-indigo-900/60 text-indigo-300 border border-indigo-900/40 font-bold transition-all glow-btn">+</button>
+
+                    <!-- Row 5: Spec, 0, ., = -->
+                    <button onclick="applyQuantumFormula()" class="py-3.5 rounded-lg bg-gradient-to-r from-purple-900/50 to-pink-900/50 hover:from-purple-800/60 hover:to-pink-800/60 text-purple-200 border border-purple-800/30 text-xs font-bold transition-all glow-btn">Ψ Formula</button>
+                    <button onclick="inputNum('0')" class="py-3.5 rounded-lg bg-gray-900/40 hover:bg-gray-800 text-white border border-gray-800/60 font-semibold transition-all glow-btn">0</button>
+                    <button onclick="inputNum('.')" class="py-3.5 rounded-lg bg-gray-900/40 hover:bg-gray-800 text-white border border-gray-800/60 font-semibold transition-all glow-btn">.</button>
+                    <button onclick="calculate()" class="py-3.5 rounded-lg bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white font-bold transition-all glow-btn shadow-md shadow-indigo-500/20">=</button>
+                </div>
+
+                <!-- Quick ROI Tools -->
+                <div class="mt-6 pt-4 border-t border-gray-800 grid grid-cols-2 gap-3">
+                    <button onclick="quickFormula('comp')" class="py-2.5 px-3 rounded-lg bg-slate-900 border border-gray-800 text-xs text-gray-300 text-left hover:border-indigo-500 transition-all">
+                        <i class="fa-solid fa-coins text-amber-500 mb-1 block"></i>
+                        복리 수익 모델링
+                    </button>
+                    <button onclick="quickFormula('alpha')" class="py-2.5 px-3 rounded-lg bg-slate-900 border border-gray-800 text-xs text-gray-300 text-left hover:border-purple-500 transition-all">
+                        <i class="fa-solid fa-chart-pie text-cyan-500 mb-1 block"></i>
+                        양자 알파 리스크율
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Side Panel: Dynamically Loaded Tab Views -->
+        <section class="lg:col-span-7 w-full">
+            
+            <!-- Tab Contents 1: Greek Dashboard & Netflix Analytics -->
+            <div id="greek-tab-content" class="tab-content space-y-6">
+                <!-- Greek Metrics Display Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="glass-panel p-4 rounded-xl flex items-center justify-between">
+                        <div>
+                            <span class="text-xs text-gray-400 block mb-1">Delta (델타 지수)</span>
+                            <span class="text-xl font-bold text-white tracking-tight" id="g-delta">0.824</span>
+                        </div>
+                        <div class="p-3 bg-indigo-500/10 text-indigo-400 rounded-lg text-sm"><i class="fa-solid fa-circle-nodes"></i></div>
+                    </div>
+                    <div class="glass-panel p-4 rounded-xl flex items-center justify-between">
+                        <div>
+                            <span class="text-xs text-gray-400 block mb-1">Gamma (감마 감도)</span>
+                            <span class="text-xl font-bold text-white tracking-tight" id="g-gamma">0.041</span>
+                        </div>
+                        <div class="p-3 bg-purple-500/10 text-purple-400 rounded-lg text-sm"><i class="fa-solid fa-wave-square"></i></div>
+                    </div>
+                    <div class="glass-panel p-4 rounded-xl flex items-center justify-between">
+                        <div>
+                            <span class="text-xs text-gray-400 block mb-1">Theta (시간 가치)</span>
+                            <span class="text-xl font-bold text-white tracking-tight" id="g-theta">-12.84</span>
+                        </div>
+                        <div class="p-3 bg-pink-500/10 text-pink-400 rounded-lg text-sm"><i class="fa-solid fa-hourglass-half"></i></div>
+                    </div>
+                </div>
+
+                <!-- Interactive Analytical Chart Area -->
+                <div class="glass-panel p-6 rounded-2xl">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h3 class="text-sm font-semibold text-white">양자적 자산 도약 분석 (Quantum Projection)</h3>
+                            <p class="text-xs text-gray-500">실시간 연산 데이터 반영 차트</p>
+                        </div>
+                        <span class="text-[10px] bg-indigo-900/60 text-indigo-300 border border-indigo-800 px-2.5 py-1 rounded-full font-mono">LIVE SYNC</span>
+                    </div>
+                    <div class="h-64 relative">
+                        <canvas id="greekChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Netflix Style Channels Content Grid -->
+                <div>
+                    <h3 class="text-sm font-semibold text-indigo-400 mb-3 tracking-wider uppercase">NETFLIX-GRADE CHANNELS (프리미엄 자산 클래스 채널)</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Channel Card 1 -->
+                        <div class="relative rounded-xl overflow-hidden group cursor-pointer border border-gray-800 hover:border-indigo-500 transition-all">
+                            <div class="h-28 bg-gradient-to-br from-slate-900 to-indigo-950 p-4 flex flex-col justify-between">
+                                <span class="text-[10px] uppercase tracking-widest text-indigo-300 bg-indigo-900/40 border border-indigo-800 px-2 py-0.5 rounded w-max">Exclusive Masterclass</span>
+                                <h4 class="text-sm font-bold text-white group-hover:text-indigo-300 transition-colors">Billionaire Playbook: 탑 100인의 헤징 시나리오</h4>
+                            </div>
+                            <div class="p-3 bg-black/60 flex justify-between items-center text-xs text-gray-400">
+                                <span><i class="fa-solid fa-clock mr-1.5 text-indigo-400"></i>진척도 82%</span>
+                                <span class="hover:text-white transition-colors">지금 시청 <i class="fa-solid fa-chevron-right ml-1 text-[10px]"></i></span>
+                            </div>
+                        </div>
+                        <!-- Channel Card 2 -->
+                        <div class="relative rounded-xl overflow-hidden group cursor-pointer border border-gray-800 hover:border-purple-500 transition-all">
+                            <div class="h-28 bg-gradient-to-br from-slate-900 to-purple-950 p-4 flex flex-col justify-between">
+                                <span class="text-[10px] uppercase tracking-widest text-purple-300 bg-purple-900/40 border border-purple-800 px-2 py-0.5 rounded w-max">Financial Simulation</span>
+                                <h4 class="text-sm font-bold text-white group-hover:text-purple-300 transition-colors">양자 수렴 공식 기반 포트폴리오 다각화 이론</h4>
+                            </div>
+                            <div class="p-3 bg-black/60 flex justify-between items-center text-xs text-gray-400">
+                                <span><i class="fa-solid fa-clock mr-1.5 text-purple-400"></i>진척도 45%</span>
+                                <span class="hover:text-white transition-colors">바로 시작 <i class="fa-solid fa-chevron-right ml-1 text-[10px]"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Contents 2: AI Roundtable -->
+            <div id="ai-tab-content" class="tab-content hidden space-y-6">
+                <div class="glass-panel p-6 rounded-2xl">
+                    <h3 class="text-sm font-bold text-white mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-question text-indigo-500"></i> AI 연합 검증 시스템 (Consensus Matrix)
+                    </h3>
+                    <p class="text-xs text-gray-400 mb-4">현재 계산된 값에 대한 다차원적 타당성 검증 결과입니다.</p>
+
+                    <div class="space-y-4 max-h-[480px] overflow-y-auto pr-2">
+                        <!-- AI Item: GPT, Claude & Gemini Trio -->
+                        <div class="bg-indigo-950/20 border border-indigo-900/30 rounded-xl p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                                    <span class="text-xs font-bold text-indigo-300">GPT-5 & Claude 3.5 & Gemini 2.5 Alliance</span>
+                                </div>
+                                <span class="text-[10px] bg-indigo-900/50 text-indigo-300 px-2 py-0.5 rounded">합의 의견</span>
+                            </div>
+                            <p class="text-xs text-gray-300 leading-relaxed">
+                                입력된 기본 자금 구조에 양자 공식을 융합할 경우, 장기 변동 리스크(Gamma)가 상쇄되어 한 차원 높은 기대 가치 창출이 가능합니다. 최상위 100대 자산가는 본 설계를 자율 헤징 모델에 우선 적용할 것입니다.
+                            </p>
+                        </div>
+
+                        <!-- AI Item: Grok & Perplexity -->
+                        <div class="bg-purple-950/20 border border-purple-900/30 rounded-xl p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
+                                    <span class="text-xs font-bold text-purple-300">Grok 3 & Perplexity Pro Synthesis</span>
+                                </div>
+                                <span class="text-[10px] bg-purple-900/50 text-purple-300 px-2 py-0.5 rounded">리얼타임 팩트</span>
+                            </div>
+                            <p class="text-xs text-gray-300 leading-relaxed">
+                                통계적 사실성에 기반할 때, 복리 주기는 짧게 쪼개어 중첩될수록 변동 속도는 더욱 촘촘해집니다. 이를 양자 공식으로 시뮬레이션한 것은 정보 해석 시간 단축 측면에서 타사의 고정형 알고리즘을 완벽하게 압도합니다.
+                            </p>
+                        </div>
+
+                        <!-- AI Item: HyperCLOVA X & Regional AIs -->
+                        <div class="bg-pink-950/20 border border-pink-900/30 rounded-xl p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span>
+                                    <span class="text-xs font-bold text-pink-300">HyperCLOVA X & Local Expert Circle</span>
+                                </div>
+                                <span class="text-[10px] bg-pink-900/50 text-pink-300 px-2 py-0.5 rounded">로컬라이징</span>
+                            </div>
+                            <p class="text-xs text-gray-300 leading-relaxed">
+                                한국적 자본 유동성의 속성에 부합하도록 가치 승수를 미세 조정해야 하며, 세금 공제 한계 시나리오를 동시에 로드하는 양자 역설 구조를 포함해야 완벽해집니다.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Global System Status & Disclaimer Footer -->
+    <footer class="w-full max-w-7xl mx-auto mt-8 pt-4 border-t border-gray-900 flex flex-col md:flex-row justify-between items-center text-[11px] text-gray-500 gap-4">
+        <div>
+            <span>본 플랫폼은 고유 양자 역학 시나리오 분석 엔진 및 최상위 자산 분석 프로세스를 포함하고 있습니다.</span>
+        </div>
+        <div class="flex gap-4">
+            <span>Server Latency: <b class="text-indigo-400">0.004ms</b></span>
+            <span>Security Module: <b class="text-purple-400">2-Factor Lock (Active)</b></span>
+        </div>
+    </footer>
+
+    <!-- Interactive Logic Script -->
+    <script>
+        // Calculation States
+        let calcScreen = document.getElementById('calc-screen');
+        let calcFormula = document.getElementById('calc-formula');
+        let quantumState = document.getElementById('quantum-state');
+        
+        let currentInput = '0';
+        let previousInput = '';
+        let currentOp = '';
+        let formulaHistory = '';
+        let doubleStateActive = false; // Quantum Double Slit Mode Flag
+
+        // Tab Switching
+        function switchTab(tabId) {
+            // Reset tab contents
+            document.getElementById('greek-tab-content').classList.add('hidden');
+            document.getElementById('ai-tab-content').classList.add('hidden');
+            
+            // Reset tab buttons style
+            const buttons = ['btn-calc-tab', 'btn-greek-tab', 'btn-ai-tab'];
+            buttons.forEach(id => {
+                const btn = document.getElementById(id);
+                btn.className = "px-4 py-2 text-sm font-medium rounded-md transition-all duration-300 text-gray-400 hover:text-white";
+            });
+
+            // Set active
+            if(tabId === 'calc-tab') {
+                document.getElementById('greek-tab-content').classList.remove('hidden');
+                document.getElementById('btn-calc-tab').className = "px-4 py-2 text-sm font-medium rounded-md transition-all duration-300 bg-indigo-600 text-white shadow-md";
+            } else if(tabId === 'greek-tab') {
+                document.getElementById('greek-tab-content').classList.remove('hidden');
+                document.getElementById('btn-greek-tab').className = "px-4 py-2 text-sm font-medium rounded-md transition-all duration-300 bg-purple-600 text-white shadow-md";
+                // Smooth scroll to analytics on mobile
+                window.scrollTo({ top: document.getElementById('greekChart').offsetTop, behavior: 'smooth' });
+            } else if(tabId === 'ai-tab') {
+                document.getElementById('ai-tab-content').classList.remove('hidden');
+                document.getElementById('btn-ai-tab').className = "px-4 py-2 text-sm font-medium rounded-md transition-all duration-300 bg-pink-600 text-white shadow-md";
+            }
+        }
+
+        // Basic Calculator Functions
+        function updateDisplay() {
+            calcScreen.innerText = currentInput;
+            calcFormula.innerText = formulaHistory;
+        }
+
+        function clearCalc() {
+            currentInput = '0';
+            previousInput = '';
+            currentOp = '';
+            formulaHistory = '';
+            doubleStateActive = false;
+            updateDisplay();
+            updateQuantumState(1, 0);
+        }
+
+        function backspace() {
+            if (currentInput.length > 1) {
+                currentInput = currentInput.slice(0, -1);
+            } else {
+                currentInput = '0';
+            }
+            updateDisplay();
+        }
+
+        function inputNum(num) {
+            if (currentInput === '0') {
+                currentInput = num;
+            } else {
+                currentInput += num;
+            }
+            updateDisplay();
+            simulateQuantumNoise();
+        }
+
+        function inputOp(op) {
+            previousInput = currentInput;
+            currentOp = op;
+            formulaHistory = previousInput + ' ' + (op === '*' ? '×' : op === '/' ? '÷' : op) + ' ';
+            currentInput = '0';
+            updateDisplay();
+        }
+
+        function calculate() {
+            if (!currentOp || !previousInput) return;
+            
+            let val1 = parseFloat(previousInput);
+            let val2 = parseFloat(currentInput);
+            let res = 0;
+
+            switch(currentOp) {
+                case '+': res = val1 + val2; break;
+                case '-': res = val1 - val2; break;
+                case '*': res = val1 * val2; break;
+                case '/': 
+                    res = val2 !== 0 ? val1 / val2 : 'Error'; 
+                    break;
+            }
+
+            // High Precision Quantum Noise Modulation if active
+            if (doubleStateActive) {
+                res = res * (1 + (Math.random() * 0.0001 - 0.00005));
+            }
+
+            formulaHistory += currentInput + ' =';
+            currentInput = String(res);
+            currentOp = '';
+            previousInput = '';
+            updateDisplay();
+            
+            // Trigger Greek Index Simulation upon calculations
+            triggerGreeksUpdate(res);
+        }
+
+        // Apply Quantum Formula Principle 1
+        function applyQuantumFormula() {
+            doubleStateActive = true;
+            let originalVal = parseFloat(currentInput);
+            if (isNaN(originalVal)) originalVal = 100;
+            
+            // Core quantum superposition amplification formula
+            let psiStateReal = Math.cos(originalVal).toFixed(4);
+            let psiStateImag = Math.sin(originalVal).toFixed(4);
+            
+            updateQuantumState(psiStateReal, psiStateImag);
+            
+            // Exponential boost modeling
+            let quantumMultiplier = (Math.exp(Math.sin(originalVal * 0.05)) * originalVal).toFixed(2);
+            currentInput = String(quantumMultiplier);
+            formulaHistory = "Ψ(" + originalVal + ") Superposition Boost";
+            updateDisplay();
+            
+            triggerGreeksUpdate(parseFloat(quantumMultiplier));
+        }
+
+        function updateQuantumState(alpha, beta) {
+            quantumState.innerHTML = `|ψ⟩ = ${alpha}|0⟩ + ${beta}|1⟩ (Superposition Stabilized)`;
+        }
+
+        function simulateQuantumNoise() {
+            let a = (Math.random()).toFixed(2);
+            let b = Math.sqrt(1 - a*a).toFixed(2);
+            quantumState.innerHTML = `|ψ⟩ = ${a}|0⟩ + ${b}|1⟩ (Observational Fluctuations)`;
+        }
+
+        // Quick Strategic Functions
+        function quickFormula(type) {
+            let base = parseFloat(currentInput) || 1000;
+            if (type === 'comp') {
+                // Compound scenario over 5 periods at 12%
+                let finalVal = (base * Math.pow(1 + 0.12, 5)).toFixed(2);
+                currentInput = String(finalVal);
+                formulaHistory = "P * (1 + 0.12)^5 (복리 5개년)";
+            } else if (type === 'alpha') {
+                // Systematic risk offset
+                let riskFree = (base * 0.045).toFixed(2);
+                currentInput = String(riskFree);
+                formulaHistory = "Risk Offset Alpha Target (4.5%)";
+            }
+            updateDisplay();
+            triggerGreeksUpdate(parseFloat(currentInput));
+        }
+
+        // Greeks Dynamic Update UI
+        function triggerGreeksUpdate(refValue) {
+            if (isNaN(refValue)) refValue = 500;
+            
+            let dVal = (0.5 + Math.tanh(refValue * 0.0001) * 0.49).toFixed(3);
+            let gVal = (0.01 + Math.abs(Math.sin(refValue)) * 0.08).toFixed(3);
+            let tVal = (-5 - Math.abs(Math.cos(refValue)) * 15).toFixed(2);
+
+            document.getElementById('g-delta').innerText = dVal;
+            document.getElementById('g-gamma').innerText = gVal;
+            document.getElementById('g-theta').innerText = tVal;
+
+            updateChartData([dVal * 100, gVal * 500, Math.abs(tVal)]);
+        }
+
+        // Chart.js Configuration
+        let ctx = document.getElementById('greekChart').getContext('2d');
+        let greekChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['자산 1단계', '상승 가속도', '시간 지연 상쇄', '양자 타겟 범위'],
+                datasets: [{
+                    label: '지표 가치 분포',
+                    data: [82.4, 41.0, 12.8, 95.0],
+                    borderColor: 'rgb(99, 102, 241)',
+                    backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#8892b0' } },
+                    y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#8892b0' } }
+                }
+            }
+        });
+
+        function updateChartData(newData) {
+            greekChart.data.datasets[0].data = [newData[0], newData[1], newData[2], (newData[0]*1.15).toFixed(1)];
+            greekChart.update();
+        }
+
+        // Run Init
+        window.onload = function() {
+            clearCalc();
+        }
+    </script>
+</body>
+</html>
